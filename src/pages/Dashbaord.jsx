@@ -61,7 +61,7 @@ function Dashbaord() {
           title,
           description,
           dueDate: new Date(dueDate).toISOString(),
-          categoryId: Number(categoryId),
+          categoryid: Number(categoryId),
           todoId: Number(todoId),
         }),
       });

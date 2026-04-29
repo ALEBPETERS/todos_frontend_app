@@ -7,6 +7,7 @@ import { storeContext } from "../context/storecontext";
 function Navbar() {
   const { isAuth, setIsAuth,role,setRole} = useContext(storeContext);
   const [isOpen, setIsOpen] = useState(false);
+
    
 
     const toggleMenu = () => {
@@ -32,6 +33,7 @@ function Navbar() {
           </span>
         </Link>
         <button
+      
           data-collapse-toggle="navbar-default"
           type="button"
           className="inline-flex items-center p-2 ml-3 text-sm text-orange-400 rounded-lg md:hidden hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -55,12 +57,15 @@ function Navbar() {
           </svg>
         </button>
         <div
+          
           className={`w-full md:block md:w-auto ${isOpen ? "block" : "hidden"}`}
           id="navbar-default"
         >
           <ul className="flex flex-col mt-4 md:flex-row md:space-x-8 md:mt-0 md:text-sm md:font-medium">
             <li className="px-4 py-2 text-orange-400 hover:bg-gray-800">
-              <Link to="/">Home</Link>
+              <Link to="/"
+            
+              >Home</Link>
             </li>
             {isAuth ? (
 
