@@ -3,9 +3,13 @@ import { Link } from "react-router-dom";
 import { storeContext } from "../context/storecontext";
 import { toast } from "react-toastify";
 import Loading from "../layout/Loading";
+import { motion, AnimatePresence } from "framer-motion";
 
 function Dashbaord() {
   const [editMode, setEditMode] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [showTodos, setShowTodos] = useState(false);
+
   const [title, setTitle] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [description, setDescription] = useState("");
@@ -13,13 +17,8 @@ function Dashbaord() {
 
   const { getAllTodos, todos, apiurl, token, isLoading, setIsLoading } =
     useContext(storeContext);
-  
-  const [isDone, setIsDone] = useState(false);
-  
-  const [todo,setTodo] = useState({});
+
   const [todoId, setTodoId] = useState("");
-
-
 
   async function deleteTodo(id) {
     try {
@@ -36,63 +35,48 @@ function Dashbaord() {
 
       if (!response.ok) {
         toast.error(data.message);
-        console.log(data);
         setIsLoading(false);
         return;
-      } else {
-        //clear input
-
-        await getAllTodos();
-        toast.success("Todo deleted successfully!");
-        setIsLoading(false);
       }
+
+      await getAllTodos();
+      toast.success("Todo deleted successfully!");
+      setIsLoading(false);
     } catch (error) {
       console.log(error);
       setIsLoading(false);
     }
   }
 
-
-
-
-  
-
-    async function updateTodo() {
-    //fetch all books from backend
+  async function updateTodo() {
     try {
       setIsLoading(true);
-      console.log(token);
       const response = await fetch(`${apiurl}/todo/update`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-
         body: JSON.stringify({
-          title: title,
-          description: description,
+          title,
+          description,
           dueDate: new Date(dueDate).toISOString(),
           categoryId: Number(categoryId),
           todoId: Number(todoId),
         }),
       });
+
       const data = await response.json();
 
       if (!response.ok) {
         toast.error(data.message);
-        console.log(data);
         setIsLoading(false);
-
         return;
       }
 
-      //clear input
       clearInput();
-
       setEditMode(false);
-
-      // if response is ok, After successful update, fetch the updated list of books
+      setShowForm(false);
       await getAllTodos();
       toast.success("Todo updated successfully!");
       setIsLoading(false);
@@ -101,12 +85,9 @@ function Dashbaord() {
     }
   }
 
-  
-  
   async function createtodo() {
     try {
       setIsLoading(true);
-      console.log(token);
 
       const response = await fetch(`${apiurl}/todo/create`, {
         method: "post",
@@ -115,9 +96,9 @@ function Dashbaord() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          title: title,
+          title,
           dueDate: new Date(dueDate).toISOString(),
-          description: description,
+          description,
           categoryId: Number(categoryId),
         }),
       });
@@ -133,18 +114,19 @@ function Dashbaord() {
       await getAllTodos();
       toast.success("Todo created successfully!");
       clearInput();
+      setShowForm(false);
       setIsLoading(false);
     } catch (error) {
       console.log(error);
     }
   }
-// clear input
-  function  clearInput(){
+
+  function clearInput() {
     setTitle("");
     setDueDate("");
     setDescription("");
     setCategoryId("");
-  } 
+  }
 
   useEffect(() => {
     getAllTodos();
@@ -155,152 +137,168 @@ function Dashbaord() {
     createtodo();
   }
 
-  if (isLoading) {
-    return <Loading />;
-  }
-   // if isDone is true, set isDone to false, else set isDone to true
-
+  if (isLoading) return <Loading />;
 
   return (
-    <div className="container mx-auto mt-20">
-      <h1 className="text-3xl font-bold text-black">Dashboard</h1>
+    <div className="min-h-screen bg-black text-white p-4 md:p-8">
 
-      <form
-        onSubmit={editMode ? updateTodo : submitHandler}
-        className="bg-black text-white shadow-md mt-14 rounded px-8 pt-6 pb-8 mb-4 mx-auto w-1/2"
+      <br /><br /><br /><br /><br /><br />
+      {/* Animated Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -30 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-center mb-10"
       >
-        <h2 className="text-2xl font-bold mb-4 text-orange-400">Add Todo</h2>
+        <h1 className="text-3xl md:text-5xl font-extrabold text-orange-500">
+          WELCOME TO YOUR TODO DASHBOARD
+        </h1>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-3 text-yellow-400 text-lg"
+        >
+          Stay focused. Stay consistent. Build your future one task at a time 🚀
+        </motion.p>
+      </motion.div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-bold mb-2">Title</label>
-          <input
-            className="shadow border rounded w-full py-2 px-3 text-White"
-            type="text"
-            placeholder="Enter title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-          />
-        </div>
-
-<div className="mb-4">
-  <label className="block text-sm font-bold mb-2">Due Date</label>
-
-  <input
-    className="shadow border rounded w-full py-2 px-3 text-white"
-    type="date"
-    value={dueDate ? dueDate.split("T")[0] : ""}
-    onChange={(e) => setDueDate(e.target.value)}
-    required
-  />
-</div>
-
-        <div className="mb-4">
-          <label className="block text-sm font-bold mb-2">Description</label>
-          <textarea
-            className="shadow border rounded w-full py-2 px-3 text-white"
-            placeholder="Enter description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            required
-          ></textarea>
-        </div>
-
-      
-
-        <div className="mb-4">
-          <label className="block text-sm font-bold mb-2">Category</label>
-          <select
-            className="shadow border rounded w-full py-2 px-3 text-white bg-black"
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            required
-          >
-            <option value="">Select category</option>
-            <option value="1">morning </option>
-            <option value="2">afternoon</option>
-            <option value="3">evening</option>
-
-
-      
-  
-          </select>
-        </div>
+      {/* Buttons */}
+      <div className="flex flex-col md:flex-row justify-center gap-4 mb-8">
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="bg-orange-500 hover:bg-orange-600 px-6 py-3 rounded-xl font-semibold"
+        >
+          {showForm ? "Close Form" : "Add Todo"}
+        </button>
 
         <button
-          className={
-            editMode
-              ? "bg-yellow-400 text-black px-5 py-2 rounded"
-              : "bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded"
-          }
-          type="submit"
+          onClick={() => setShowTodos(!showTodos)}
+          className="bg-yellow-400 text-black px-6 py-3 rounded-xl font-semibold"
         >
-          {editMode ? "Update Todo" : "Add Todo"}
+          {showTodos ? "Hide Todos" : "View Todos"}
         </button>
-      </form>
-
-      <div className="overflow-x-auto shadow-md rounded-lg mt-10">
-        <h2 className="text-2xl font-bold mb-4 text-black">Todo List</h2>
-
-        <table className="w-full text-sm text-left text-black">
-          <thead className="text-xs uppercase bg-orange-500 text-white">
-            <tr>
-              <th className="py-3 px-6">Title</th>
-              <th className="py-3 px-6">descreption</th>
-              <th className="py-3 px-6">Due Date</th>
-              <th className="py-3 px-6">Category</th>
-              <th className="py-3 px-6">complete</th>
-              <th className="py-3 px-6">Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {todos.map((todo) => {
-              return (
-                <tr key={todo.id} className="bg-white border-b">
-                  <td className="py-4 px-6"> {todo.title}</td>
-                  <td className="py-4 px-6"> {todo.description}</td>
-                  <td className="py-4 px-6"> {todo.dueDate}</td>
-                  <td className="py-4 px-6"> {todo.category.name}</td>
-                  <td className="py-4 px-6"> {todo.completed ? "done/completed" : "pending"}</td>
-
-                  <td className="py-4 px-6">
-                    <Link
-                      to={`/todo/${todo.id}`}
-                      className="bg-orange-500 text-white px-4 py-2 rounded mr-2"
-                    >
-                      View more
-                    </Link>
-
-                    <button
-                       onClick={() => {
-                        setEditMode(true);
-                        setTodoId(todo.id);
-                        setTitle(todo.title);
-                        setDescription(todo.description);
-                        setDueDate(todo.dueDate);
-                        setCategoryId(todo.category.name);
-                      }}
-                      type="button"
-                       className="bg-yellow-400 text-black px-4 py-2 rounded mr-2">
-                      Update
-                    </button>
-
-                    <button
-                      onClick={() => deleteTodo(todo.id)}
-                      type="button"
-                      className="bg-black text-white px-4 py-2 rounded">
-  
-              
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
       </div>
+
+      {/* Form */}
+      <AnimatePresence>
+        {showForm && (
+          <motion.form
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.9, opacity: 0 }}
+            onSubmit={editMode ? updateTodo : submitHandler}
+            className="bg-gray-900 border border-orange-500 rounded-2xl p-6 mb-10 w-full md:w-1/2 mx-auto shadow-lg"
+          >
+            <h2 className="text-xl font-bold mb-4 text-orange-400">
+              {editMode ? "Update Todo" : "Add Todo"}
+            </h2>
+
+            <input
+              className="w-full mb-3 p-3 rounded bg-black border border-yellow-400"
+              type="text"
+              placeholder="Title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+
+            <input
+              className="w-full mb-3 p-3 rounded bg-black border border-yellow-400"
+              type="date"
+              value={dueDate ? dueDate.split("T")[0] : ""}
+              onChange={(e) => setDueDate(e.target.value)}
+              required
+            />
+
+            <textarea
+              className="w-full mb-3 p-3 rounded bg-black border border-yellow-400"
+              placeholder="Description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+            />
+
+            <select
+              className="w-full mb-4 p-3 rounded bg-black border border-yellow-400"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              required
+            >
+              <option value="">Select category</option>
+              <option value="1">morning</option>
+              <option value="2">afternoon</option>
+              <option value="3">evening</option>
+            </select>
+
+            <button className="w-full bg-orange-500 py-3 rounded-xl font-bold">
+              {editMode ? "Update" : "Create"}
+            </button>
+          </motion.form>
+        )}
+      </AnimatePresence>
+
+      {/* Todo Cards */}
+      <AnimatePresence>
+        {showTodos && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            {todos.map((todo) => (
+              <motion.div
+                key={todo.id}
+                whileHover={{ scale: 1.05 }}
+                className="bg-gray-900 border border-orange-500 rounded-2xl p-5 shadow-lg"
+              >
+                <h3 className="font-bold text-lg text-orange-400 mb-2">
+                  {todo.title}
+                </h3>
+                <p className="text-sm text-gray-300 mb-2">
+                  {todo.description}
+                </p>
+                <p className="text-sm text-yellow-400">📅 {todo.dueDate}</p>
+                <p className="text-sm text-yellow-400">📌 {todo.category.name}</p>
+                <p className="text-sm mb-3">
+                  {todo.completed ? "✅ Done" : "⏳ Pending"}
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    to={`/todo/${todo.id}`}
+                    className="bg-orange-500 px-3 py-1 rounded"
+                  >
+                    View
+                  </Link>
+
+                  <button
+                    onClick={() => {
+                      setEditMode(true);
+                      setShowForm(true);
+                      setTodoId(todo.id);
+                      setTitle(todo.title);
+                      setDescription(todo.description);
+                      setDueDate(todo.dueDate);
+                      setCategoryId(todo.category.name);
+                    }}
+                    className="bg-yellow-400 text-black px-3 py-1 rounded"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    onClick={() => deleteTodo(todo.id)}
+                    className="bg-black border border-yellow-400 px-3 py-1 rounded"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
