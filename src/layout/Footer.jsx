@@ -6,7 +6,7 @@ function Footer() {
       <div className="container mx-auto p-4 border-t border-b border-gray-500 lg:flex lg:items-center">
         <div className="mt-12 lg:mt-0">
           <p className="text-sm text-gray-600 text-center">
-            Copyright 2022 todoApp. All rights reserved.
+            Copyright{new Date().getFullYear()} todoApp. All rights reserved, design by peters world inc.
           </p>
         </div>
         <div className="mt-6 lg:mt-0">

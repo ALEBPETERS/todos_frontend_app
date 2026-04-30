@@ -15,10 +15,17 @@ function Dashbaord() {
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
 
+
   const { getAllTodos, todos, apiurl, token, isLoading, setIsLoading } =
     useContext(storeContext);
 
   const [todoId, setTodoId] = useState("");
+
+
+
+ 
+
+
 
   async function deleteTodo(id) {
     try {
@@ -82,6 +89,7 @@ function Dashbaord() {
       setIsLoading(false);
     } catch (error) {
       console.log(error);
+      setIsLoading(false);
     }
   }
 
@@ -158,7 +166,7 @@ function Dashbaord() {
           transition={{ delay: 0.5 }}
           className="mt-3 text-yellow-400 text-lg"
         >
-          Stay focused. Stay consistent. Build your future one task at a time 🚀
+          Stay focused. Stay consistent. Build your future one task at a time and never give up.
         </motion.p>
       </motion.div>
 
@@ -259,9 +267,9 @@ function Dashbaord() {
                   {todo.description}
                 </p>
                 <p className="text-sm text-yellow-400">📅 {todo.dueDate}</p>
-                <p className="text-sm text-yellow-400">📌 {todo.category.name}</p>
+                <p className="text-sm text-yellow-400">{todo.category.name}</p>
                 <p className="text-sm mb-3">
-                  {todo.completed ? "✅ Done" : "⏳ Pending"}
+              {todo.completed ? "✅ Done" : "⏳ Pending"}
                 </p>
 
                 <div className="flex flex-wrap gap-2">

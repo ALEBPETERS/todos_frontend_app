@@ -64,6 +64,10 @@ function Navbar() {
           <ul className="flex flex-col mt-4 md:flex-row md:space-x-8 md:mt-0 md:text-sm md:font-medium">
             <li className="px-4 py-2 text-orange-400 hover:bg-gray-800">
               <Link to="/"
+                onClick={() => {
+                    setIsOpen(false);
+                  }
+                }
             
               >Home</Link>
             </li>
@@ -72,22 +76,44 @@ function Navbar() {
 
             <>
               <li className="px-4 py-2 text-orange-400 hover:bg-gray-800">
-                <Link to="/dashbaord">Dashboard</Link>
+                  <Link to="/dashbaord"
+                    onClick={() => {
+                        setIsOpen(false);
+                      }
+                    }
+                  >Dashboard</Link>
               </li>
             
 
             <li className="px-4 py-2 text-orange-400 hover:bg-gray-800">
-              <Link to="/signout">Sign out</Link>
+                  <Link to="/signout"
+                  onClick={() => {
+                        setIsOpen(false);
+                      }
+                    }
+                  >Sign out</Link>
                 </li>
               </>):(
             <>
 
             <li className="px-4 py-2 text-orange-400 hover:bg-gray-800">
-              <Link to="/login">Login</Link>
+                    <Link to="/login"
+                    
+                     onClick={() => {
+                        setIsOpen(false);
+                      }
+                    }
+                    >Login</Link>
             </li>
 
             <li className="px-4 py-2 text-orange-400 hover:bg-gray-800">
-              <Link to="/register">Register</Link>
+                    <Link to="/register"
+                     onClick={() => {
+                        setIsOpen(false);
+                      }
+                    }
+                    
+                    >Register</Link>
               </li>
               </>
             )}
